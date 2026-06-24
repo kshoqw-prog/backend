@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}
+{% load admin_dashboard i18n static %}
+
+{% block content %}
+<section class="sz-dashboard-intro">
+    <div>
+        <p class="sz-kicker">Панель управления</p>
+        <h1>Админка Strikezone</h1>
+        <p>
+            Поддерживай каталог в актуальном состоянии, отслеживай заказы и быстро находи пользователей.
+        </p>
+    </div>
+    <div class="sz-dashboard-notes">
+        <span>Быстрое редактирование товаров</span>
+        <span>Удобный просмотр заказов</span>
+        <span>Поиск по пользователям</span>
+    </div>
+</section>
+
+{% strikezone_dashboard %}
+
+<div id="content-main">
+    {% if app_list %}
+        <section class="sz-section-head">
+            <div>
+                <p class="sz-kicker sz-kicker--dark">Разделы</p>
+                <h2>Быстрый доступ к управлению</h2>
+            </div>
+            <p>Все ключевые сущности магазина собраны в одной панели.</p>
+        </section>
+        <div class="sz-app-grid">
+        {% for app in app_list %}
+        <div class="app-{{ app.app_label }} module">
+            <table>
+                <caption>
+                    <a href="{{ app.app_url }}" class="section" title="{{ app.name }}">{{ app.name }}</a>
+                </caption>
+                {% for model in app.models %}
+                <tr class="model-{{ model.object_name|lower }}">
+                    <th scope="row">
+                        {% if model.admin_url %}
+                            <a href="{{ model.admin_url }}">{{ model.name }}</a>
+                        {% else %}
+                            {{ model.name }}
+                        {% endif %}
+                    </th>
+                    <td>
+                        {% if model.add_url %}
+                            <a href="{{ model.add_url }}" class="addlink">{% translate 'Добавить' %}</a>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if model.admin_url and show_changelinks %}
+                            <a href="{{ model.admin_url }}" class="changelink">{% translate 'Изменить' %}</a>
+                        {% elif model.admin_url %}
+                            <a href="{{ model.admin_url }}" class="viewlink">{% translate 'Открыть' %}</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <p>{% translate "У вас нет доступа к просмотру или редактированию объектов." %}</p>
+    {% endif %}
+</div>
+{% endblock %}

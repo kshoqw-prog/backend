@@ -1,0 +1,86 @@
+<section class="sz-overview-grid">
+    <article class="sz-stat-card sz-stat-card--accent">
+        <span class="sz-stat-card__label">Выручка</span>
+        <strong class="sz-stat-card__value">{{ total_revenue }} ₽</strong>
+        <span class="sz-stat-card__meta">Сумма всех оформленных заказов</span>
+    </article>
+
+    <article class="sz-stat-card">
+        <span class="sz-stat-card__label">Заказы</span>
+        <strong class="sz-stat-card__value">{{ total_orders }}</strong>
+        <span class="sz-stat-card__meta">Ожидают: {{ pending_orders }} · Подтверждены: {{ confirmed_orders }}</span>
+    </article>
+
+    <article class="sz-stat-card">
+        <span class="sz-stat-card__label">Каталог</span>
+        <strong class="sz-stat-card__value">{{ total_products }}</strong>
+        <span class="sz-stat-card__meta">В наличии: {{ in_stock_products }} · Нет в наличии: {{ out_of_stock_products }}</span>
+    </article>
+
+    <article class="sz-stat-card">
+        <span class="sz-stat-card__label">Пользователи</span>
+        <strong class="sz-stat-card__value">{{ total_users }}</strong>
+        <span class="sz-stat-card__meta">Все зарегистрированные аккаунты</span>
+    </article>
+</section>
+
+<section class="sz-panel-grid">
+    <article class="sz-panel">
+        <div class="sz-panel__head">
+            <h2>Последние заказы</h2>
+            <span>Новые обращения магазина</span>
+        </div>
+        <div class="sz-list">
+            {% for order in recent_orders %}
+            <div class="sz-list__item">
+                <div>
+                    <strong>{{ order.order_number }}</strong>
+                    <span>{{ order.first_name }} {{ order.last_name }}</span>
+                </div>
+                <div class="sz-list__meta">
+                    <span>{{ order.total }} ₽</span>
+                    <small>{{ order.get_status_display }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <div class="sz-list__empty">Заказов пока нет.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="sz-panel">
+        <div class="sz-panel__head">
+            <h2>Новые пользователи</h2>
+            <span>Последние регистрации</span>
+        </div>
+        <div class="sz-list">
+            {% for user in recent_users %}
+            <div class="sz-list__item">
+                <div>
+                    <strong>{{ user.username }}</strong>
+                    <span>{{ user.email|default:"Без email" }}</span>
+                </div>
+                <div class="sz-list__meta">
+                    <small>{{ user.date_joined|date:"d.m.Y H:i" }}</small>
+                </div>
+            </div>
+            {% empty %}
+            <div class="sz-list__empty">Пользователей пока нет.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="sz-panel">
+        <div class="sz-panel__head">
+            <h2>Категории</h2>
+            <span>Структура каталога</span>
+        </div>
+        <div class="sz-tags">
+            {% for category in top_categories %}
+            <span class="sz-tag">{{ category.category }} · {{ category.total }}</span>
+            {% empty %}
+            <span class="sz-tag">Категории появятся после добавления товаров</span>
+            {% endfor %}
+        </div>
+    </article>
+</section>

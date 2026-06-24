@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: strikezone-backend
+    env: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn strikezone.wsgi:application
+
