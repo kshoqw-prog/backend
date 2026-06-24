@@ -1,6 +1,7 @@
 from datetime import timedelta
 from pathlib import Path
 import os
+from urllib.parse import urlparse
 
 import dj_database_url
 
@@ -38,7 +39,8 @@ MIDDLEWARE = [
 ]
 
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-STATICFILES_DIRS = [BASE_DIR / 'static']
+static_dir = BASE_DIR / 'static'
+STATICFILES_DIRS = [static_dir] if static_dir.exists() else []
 
 ROOT_URLCONF = 'strikezone.urls'
 
@@ -99,10 +101,23 @@ CSRF_TRUSTED_ORIGINS = [
 
 allowed_hosts = [
     host.strip()
-    for host in os.environ.get('ALLOWED_HOSTS', 'strikezone-5cp1.onrender.com,localhost,127.0.0.1').split(',')
+    for host in os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
     if host.strip()
 ]
+render_external_url = os.environ.get('RENDER_EXTERNAL_URL', '').strip()
+render_external_hostname = os.environ.get('RENDER_EXTERNAL_HOSTNAME', '').strip()
+
+if render_external_url:
+    render_hostname = urlparse(render_external_url).hostname
+    if render_hostname:
+        allowed_hosts.append(render_hostname)
+
+if render_external_hostname:
+    allowed_hosts.append(render_external_hostname)
+
 ALLOWED_HOSTS = list(dict.fromkeys(allowed_hosts))
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 REST_FRAMEWORK = {
     'DEFAULT_FILTER_BACKENDS': ['django_filters.rest_framework.DjangoFilterBackend'],
